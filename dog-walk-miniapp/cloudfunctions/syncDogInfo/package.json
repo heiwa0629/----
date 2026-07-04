@@ -1,0 +1,9 @@
+{
+  "name": "syncDogInfo",
+  "version": "1.0.0",
+  "description": "狗狗信息同步",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

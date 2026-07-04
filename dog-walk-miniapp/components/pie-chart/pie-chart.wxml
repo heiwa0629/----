@@ -1,0 +1,38 @@
+<!--
+  环形饼图组件 - Canvas 2D原生绘制
+  展示各遛狗人打卡占比
+-->
+<view class="pie-wrap">
+  <view class="pie-canvas-area">
+    <canvas
+      type="2d"
+      id="pieCanvas"
+      class="pie-canvas"
+      style="width: {{canvasSize}}px; height: {{canvasSize}}px;"
+    ></canvas>
+    <!-- 中心文字 -->
+    <view class="pie-center">
+      <text class="pie-total">{{totalValue}}</text>
+      <text class="pie-total-label">总计(次)</text>
+    </view>
+  </view>
+
+  <!-- 图例列表 -->
+  <view class="pie-legend" wx:if="{{legendData.length > 0}}">
+    <view
+      class="legend-item"
+      wx:for="{{legendData}}"
+      wx:key="label"
+    >
+      <view class="legend-dot" style="background: {{item.color}};"></view>
+      <text class="legend-label">{{item.label}}</text>
+      <text class="legend-value">{{item.value}}次</text>
+      <text class="legend-percent">{{item.percent}}</text>
+    </view>
+  </view>
+
+  <!-- 空数据 -->
+  <view class="pie-empty" wx:if="{{legendData.length === 0}}">
+    <text class="pie-empty-text">暂无数据</text>
+  </view>
+</view>

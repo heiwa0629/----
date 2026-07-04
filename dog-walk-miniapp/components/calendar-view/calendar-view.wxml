@@ -1,0 +1,61 @@
+<!--
+  日历视图组件（升级版） - 多成员颜色标记
+-->
+<view class="calendar-wrap">
+  <!-- 月份切换栏 -->
+  <view class="calendar-header">
+    <view class="month-nav" bindtap="prevMonth">
+      <text class="nav-arrow">‹</text>
+    </view>
+    <view class="month-title-area">
+      <text class="month-title">{{currentYear}}年 {{currentMonth}}月</text>
+      <text class="month-total" wx:if="{{monthlyTotal > 0}}">{{monthlyTotal}}次打卡</text>
+    </view>
+    <view class="month-nav" bindtap="nextMonth">
+      <text class="nav-arrow {{isNextDisabled ? 'nav-disabled' : ''}}">›</text>
+    </view>
+  </view>
+
+  <!-- 星期标题行 -->
+  <view class="weekday-row">
+    <text class="weekday-item" wx:for="{{weekdays}}" wx:key="*this">{{item}}</text>
+  </view>
+
+  <!-- 日期网格（带过渡动画） -->
+  <view class="date-grid {{transitionName}}">
+    <!-- 空白占位格 -->
+    <view
+      class="date-cell date-empty"
+      wx:for="{{blankDays}}"
+      wx:key="blank-{{index}}"
+    ></view>
+
+    <!-- 日期格 -->
+    <view
+      class="date-cell {{item.isToday ? 'date-today' : ''}} {{item.isSelected ? 'date-selected' : ''}}"
+      wx:for="{{dateList}}"
+      wx:key="dateStr"
+      bindtap="onDateTap"
+      data-date="{{item.dateStr}}"
+      data-count="{{item.count}}"
+    >
+      <text class="date-num">{{item.day}}</text>
+
+      <!-- 多色成员标记圆点 -->
+      <view class="date-dot-wrap" wx:if="{{item.memberDots.length > 0}}">
+        <view
+          class="date-dot"
+          wx:for="{{item.memberDots}}"
+          wx:for-item="dot"
+          wx:key="name"
+          style="background: {{dot.color}};"
+        ></view>
+      </view>
+
+      <!-- 装饰爪印（空白日期） -->
+      <view class="date-paw" wx:if="{{item.count === 0 && !item.isToday}}">
+        <text class="paw-print">·</text>
+      </view>
+    </view>
+  </view>
+</view>

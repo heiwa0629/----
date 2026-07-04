@@ -1,0 +1,175 @@
+/**
+ * 日历组件样式（升级版）
+ */
+
+.calendar-wrap {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin: 0 30rpx;
+  padding: 32rpx 24rpx 24rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+/* ===== 月份切换栏 ===== */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+
+.month-nav {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f7f8fa;
+}
+
+.nav-arrow {
+  font-size: 36rpx;
+  color: #666666;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.nav-disabled {
+  color: #dddddd;
+}
+
+.month-title-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.month-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 4rpx;
+}
+
+.month-total {
+  font-size: 22rpx;
+  color: #7ac5a6;
+  font-weight: 500;
+}
+
+/* ===== 星期标题 ===== */
+.weekday-row {
+  display: flex;
+  margin-bottom: 12rpx;
+}
+
+.weekday-item {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #999999;
+  padding: 12rpx 0;
+}
+
+/* ===== 日期网格 ===== */
+.date-grid {
+  display: flex;
+  flex-wrap: wrap;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.date-grid.slide-left {
+  animation: slideInLeft 0.25s ease;
+}
+
+.date-grid.slide-right {
+  animation: slideInRight 0.25s ease;
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0.6; transform: translateX(20rpx); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0.6; transform: translateX(-20rpx); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.date-cell {
+  width: calc(100% / 7);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 12rpx;
+  transition: background 0.12s ease;
+}
+
+.date-cell:active {
+  background: #f7f8fa;
+}
+
+.date-empty {
+  background: transparent !important;
+}
+
+.date-num {
+  font-size: 28rpx;
+  color: #1a1a1a;
+  font-weight: 400;
+}
+
+/* 今天 */
+.date-today {
+  background: #e8f5ef;
+}
+
+.date-today .date-num {
+  font-weight: 700;
+  color: #7ac5a6;
+}
+
+/* 选中日期 */
+.date-selected {
+  background: #7ac5a6 !important;
+}
+
+.date-selected .date-num {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* ===== 打卡标记圆点（多色） ===== */
+.date-dot-wrap {
+  display: flex;
+  gap: 4rpx;
+  margin-top: 4rpx;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 60rpx;
+}
+
+.date-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+}
+
+.date-selected .date-dot {
+  box-shadow: 0 0 0 1rpx rgba(255,255,255,0.5);
+}
+
+/* ===== 空白日期装饰爪印 ===== */
+.date-paw {
+  margin-top: 2rpx;
+}
+
+.paw-print {
+  font-size: 16rpx;
+  color: #e8e8e8;
+  font-weight: 300;
+}

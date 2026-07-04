@@ -1,0 +1,206 @@
+<!--
+  我的页面 - 设置与管理
+  狗狗信息、云同步、成员管理、狗狗习惯、数据管理、使用说明
+-->
+<view class="page-container">
+
+  <!-- ===== 狗狗信息卡片 ===== -->
+  <view class="card dog-info-card">
+    <!-- 头像区域（可点击更换） -->
+    <view class="avatar-section" bindtap="changeAvatar">
+      <image
+        wx:if="{{dogAvatar}}"
+        class="dog-avatar-lg"
+        src="{{dogAvatar}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="dog-avatar-placeholder-lg">
+        <text class="placeholder-icon">&#x1F436;</text>
+      </view>
+      <view class="avatar-edit-badge">
+        <text class="badge-icon">&#x1F4F7;</text>
+      </view>
+    </view>
+
+    <!-- 昵称编辑 -->
+    <view class="nickname-row">
+      <text class="nickname-label">昵称</text>
+      <input
+        class="nickname-input"
+        value="{{dogName}}"
+        bindinput="onDogNameInput"
+        bindblur="saveDogInfo"
+        maxlength="12"
+        placeholder="输入昵称"
+      />
+      <text class="edit-icon">&#x270E;</text>
+    </view>
+
+    <!-- 总打卡数 -->
+    <text class="record-summary">共打卡 {{totalRecords}} 次</text>
+  </view>
+
+  <!-- ===== 云同步状态卡片 ===== -->
+  <view class="card sync-card">
+    <view class="sync-header">
+      <text class="section-card-title">云同步</text>
+      <!-- 在线/离线状态指示 -->
+      <view class="sync-status {{isOnline ? 'sync-online' : 'sync-offline'}}">
+        <view class="sync-dot"></view>
+        <text class="sync-text">{{isOnline ? '已连接' : '未连接'}}</text>
+      </view>
+    </view>
+
+    <!-- 待上传提示 -->
+    <view class="pending-hint" wx:if="{{hasPendingRecords}}">
+      <text class="pending-text">有 {{pendingCount}} 条记录待上传</text>
+    </view>
+
+    <!-- 手动同步按钮 -->
+    <view class="sync-btn-wrap">
+      <button class="btn-secondary sync-btn" bindtap="manualSync">
+        <text>同步数据</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- ===== 成员管理卡片 ===== -->
+  <view class="card section-card">
+    <view class="section-title-row">
+      <text class="section-card-title">家庭成员管理</text>
+      <text class="section-hint">添加/移除遛狗成员</text>
+    </view>
+
+    <!-- 成员列表 -->
+    <view class="member-list">
+      <view
+        class="member-item"
+        wx:for="{{members}}"
+        wx:key="name"
+        wx:for-item="member"
+      >
+        <view class="member-info">
+          <view
+            class="member-color-dot"
+            style="background: {{member.color || '#7ac5a6'}};"
+          ></view>
+          <text class="member-name">{{member.name}}</text>
+          <text
+            class="member-role {{member.role === 'admin' ? 'role-admin' : 'role-member'}}"
+          >{{member.role === 'admin' ? '管理员' : '成员'}}</text>
+        </view>
+        <view
+          class="member-delete-btn"
+          bindtap="removeMember"
+          data-member="{{member}}"
+        >
+          <text class="delete-icon">&#x2715;</text>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-members" wx:if="{{members.length === 0}}">
+        <text class="empty-text">暂无成员，请添加</text>
+      </view>
+    </view>
+
+    <!-- 添加新成员 -->
+    <view class="add-member-row">
+      <input
+        class="add-member-input"
+        placeholder="输入新成员姓名"
+        value="{{newMemberName}}"
+        bindinput="onNewMemberInput"
+        maxlength="20"
+        confirm-type="done"
+        bindconfirm="addMember"
+      />
+      <view class="add-member-btn" bindtap="addMember">
+        <text class="add-btn-text">+ 添加</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 狗狗习惯卡片 ===== -->
+  <view class="card section-card">
+    <view class="section-title-row">
+      <text class="section-card-title">狗狗档案</text>
+      <text class="section-hint">习惯、喜好等</text>
+    </view>
+    <textarea
+      class="habits-textarea"
+      value="{{dogHabits}}"
+      bindinput="onDogHabitsInput"
+      placeholder="记录狗狗的习性、喜好、注意事项..."
+      maxlength="500"
+      auto-height
+    />
+    <view class="habits-footer">
+      <text class="habits-char-count">{{dogHabits.length || 0}}/500</text>
+      <button class="btn-primary habits-save-btn" bindtap="saveDogInfo">保存档案</button>
+    </view>
+  </view>
+
+  <!-- ===== 数据管理卡片 ===== -->
+  <view class="card section-card">
+    <view class="section-title-row">
+      <text class="section-card-title">数据管理</text>
+    </view>
+    <view class="action-list">
+      <view class="action-item" bindtap="exportData">
+        <text class="action-text">查看原始数据</text>
+        <text class="action-arrow">&#8250;</text>
+      </view>
+      <view class="action-item action-danger" bindtap="clearAllData">
+        <text class="action-text danger-text">清空本地数据</text>
+        <text class="action-arrow danger-text">&#8250;</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 使用说明卡片 ===== -->
+  <view class="card section-card">
+    <view class="section-title-row">
+      <text class="section-card-title">使用说明</text>
+    </view>
+    <view class="guide-list">
+      <view class="guide-item">
+        <text class="guide-num">1</text>
+        <text class="guide-text">在「打卡」页点击按钮，填写遛狗人和结束时间即可打卡</text>
+      </view>
+      <view class="guide-item">
+        <text class="guide-num">2</text>
+        <text class="guide-text">在「日历」页可查看历史记录，点击日期查看详情，支持编辑和删除</text>
+      </view>
+      <view class="guide-item">
+        <text class="guide-num">3</text>
+        <text class="guide-text">在「数据」页查看周/月/累计统计，一目了然</text>
+      </view>
+      <view class="guide-item">
+        <text class="guide-num">4</text>
+        <text class="guide-text">在本页设置狗狗信息和家庭成员，打卡更快捷</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 离线模式说明 ===== -->
+  <view class="card offline-card">
+    <view class="offline-info">
+      <text class="offline-icon">&#x26A0;</text>
+      <view class="offline-text-group">
+        <text class="offline-title">离线模式</text>
+        <text class="offline-desc">无网络时数据保存在本地，联网后点击「同步数据」自动上传。卸载小程序将丢失本地数据，请定期同步。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 版本信息 ===== -->
+  <view class="version-info">
+    <text class="version-text">遛狗打卡 v1.0.0</text>
+    <text class="version-sub">Keep风格 . 极简设计 . 云端同步</text>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-spacer"></view>
+
+</view>

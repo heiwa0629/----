@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "数据统计",
+  "usingComponents": {
+    "bar-chart": "/components/bar-chart/bar-chart",
+    "pie-chart": "/components/pie-chart/pie-chart"
+  }
+}

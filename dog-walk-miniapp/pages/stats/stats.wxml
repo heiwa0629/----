@@ -1,0 +1,120 @@
+<!--
+  统计数据页 - Keep风格数据看板
+  核心指标 + 周趋势柱状图 + 月度成员饼图 + 累计总览
+-->
+<view class="page-container">
+
+  <!-- 页面标题区 -->
+  <view class="stats-header">
+    <text class="page-title">数据看板</text>
+    <text class="page-subtitle">记录每一次遛狗，见证坚持的力量</text>
+  </view>
+
+  <!-- 核心指标卡片 - 2x2网格 -->
+  <view class="metrics-grid">
+    <view class="metric-card">
+      <view class="metric-icon-wrap">
+        <text class="metric-icon">&#x1F31E;</text>
+      </view>
+      <text class="metric-value">{{todayDuration}}</text>
+      <text class="metric-unit">分钟</text>
+      <text class="metric-label">今日总时长</text>
+    </view>
+    <view class="metric-card">
+      <view class="metric-icon-wrap">
+        <text class="metric-icon">&#x1F4C5;</text>
+      </view>
+      <text class="metric-value">{{weekCount}}</text>
+      <text class="metric-unit">次</text>
+      <text class="metric-label">本周总次数</text>
+    </view>
+    <view class="metric-card">
+      <view class="metric-icon-wrap">
+        <text class="metric-icon">&#x2714;</text>
+      </view>
+      <text class="metric-value">{{monthDays}}</text>
+      <text class="metric-unit">天</text>
+      <text class="metric-label">本月打卡天数</text>
+    </view>
+    <view class="metric-card">
+      <view class="metric-icon-wrap">
+        <text class="metric-icon">&#x1F464;</text>
+      </view>
+      <text class="metric-value">{{avgPerPerson}}</text>
+      <text class="metric-unit">分钟</text>
+      <text class="metric-label">每人平均时长</text>
+    </view>
+  </view>
+
+  <!-- 本周每日遛狗总时长 - 柱状图卡片 -->
+  <view class="card chart-card">
+    <view class="chart-header">
+      <text class="chart-title">本周每日遛狗总时长</text>
+      <text class="chart-subtitle">（分钟）</text>
+    </view>
+    <view class="chart-body">
+      <bar-chart data="{{weekData}}" />
+    </view>
+  </view>
+
+  <!-- 本月各成员打卡占比 - 饼图卡片 -->
+  <view class="card chart-card">
+    <view class="chart-header">
+      <text class="chart-title">各成员打卡占比</text>
+      <text class="chart-subtitle">（本月）</text>
+    </view>
+    <view class="chart-body">
+      <pie-chart data="{{pieData}}" />
+    </view>
+  </view>
+
+  <!-- 月度概览卡片（带淡绿色渐变背景） -->
+  <view class="card month-overview">
+    <view class="chart-header">
+      <text class="chart-title">月度概览</text>
+    </view>
+    <view class="overview-row">
+      <view class="overview-item">
+        <text class="overview-value">{{monthRecords}}</text>
+        <text class="overview-label">总次数</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value">{{monthTotalDuration}}</text>
+        <text class="overview-label">总时长（分）</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value">{{monthTotalDistance}}</text>
+        <text class="overview-label">总距离（km）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 累计总览卡片 -->
+  <view class="card total-card">
+    <view class="total-label-row">
+      <text class="total-section-title">累计记录</text>
+    </view>
+    <view class="total-row">
+      <view class="total-item">
+        <text class="total-num">{{totalRecords}}</text>
+        <text class="total-sub">次打卡</text>
+      </view>
+      <view class="total-divider"></view>
+      <view class="total-item">
+        <text class="total-num">{{totalDuration}}</text>
+        <text class="total-sub">分钟</text>
+      </view>
+      <view class="total-divider"></view>
+      <view class="total-item">
+        <text class="total-num">{{totalDistance}}</text>
+        <text class="total-sub">公里</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-spacer"></view>
+
+</view>

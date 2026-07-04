@@ -1,0 +1,105 @@
+<!--
+  共享日历页（升级版）
+  多成员颜色标记 + 记录列表标注打卡人
+-->
+<view class="page-container">
+
+  <!-- 日历组件 - 传入成员数据 -->
+  <calendar-view
+    selectedDate="{{selectedDate}}"
+    membersData="{{membersData}}"
+    bind:dateselect="onDateSelect"
+  />
+
+  <!-- 选中日期的记录列表 -->
+  <view class="card daily-records" wx:if="{{selectedDate}}">
+    <view class="daily-header">
+      <text class="daily-title">{{selectedDate}}</text>
+      <text class="daily-count">{{dailyRecords.length}}条记录</text>
+    </view>
+
+    <view wx:if="{{dailyRecords.length > 0}}">
+      <view class="record-item" wx:for="{{dailyRecords}}" wx:key="id">
+        <!-- 成员颜色标记条 -->
+        <view class="record-color-bar" style="background: {{item.memberColor}};"></view>
+
+        <view class="record-main">
+          <view class="record-top">
+            <view class="record-walker-row">
+              <view class="walker-dot" style="background: {{item.memberColor}};"></view>
+              <text class="record-walker">{{item.walker}}</text>
+            </view>
+            <text class="record-time">{{item.timeStr}}</text>
+          </view>
+
+          <view class="record-meta" wx:if="{{item.duration || item.distance}}">
+            <text class="meta-tag" wx:if="{{item.duration}}">⏱ {{item.duration}}分钟</text>
+            <text class="meta-tag" wx:if="{{item.distance}}">📏 {{item.distance}}km</text>
+          </view>
+
+          <view class="record-note" wx:if="{{item.note}}">
+            <text class="note-text">📝 {{item.note}}</text>
+          </view>
+        </view>
+
+        <!-- 操作按钮（仅自己的记录可操作） -->
+        <view class="record-actions" wx:if="{{item.canEdit}}">
+          <view class="action-btn action-edit" bindtap="editRecord" data-record="{{item}}">
+            <text>编辑</text>
+          </view>
+          <view class="action-btn action-delete" bindtap="deleteRecord" data-id="{{item.id}}">
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="day-empty" wx:else>
+      <text class="day-empty-icon">🐾</text>
+      <text class="day-empty-text">这天没有遛狗记录</text>
+    </view>
+  </view>
+
+  <!-- 未选择提示 -->
+  <view class="select-hint" wx:if="{{!selectedDate}}">
+    <text class="select-hint-icon">📅</text>
+    <text class="select-hint-text">点击日历上的日期查看记录</text>
+    <text class="select-hint-sub">不同颜色圆点代表不同家人</text>
+  </view>
+
+</view>
+
+<!-- 编辑弹窗 -->
+<view class="modal-mask" wx:if="{{showEditModal}}" bindtap="hideEditModal" catchtouchmove="{{true}}">
+  <view class="modal-content" catchtap="{{true}}">
+    <view class="modal-header">
+      <text class="modal-title">编辑记录</text>
+      <view class="modal-close" bindtap="hideEditModal"><text>✕</text></view>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label required">遛狗人</text>
+      <input class="form-input" value="{{editForm.walker}}" bindinput="onEditWalker" maxlength="20"/>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">遛狗时长（分钟）</text>
+      <input class="form-input" type="digit" value="{{editForm.duration}}" bindinput="onEditDuration"/>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">步行距离（公里）</text>
+      <input class="form-input" type="digit" value="{{editForm.distance}}" bindinput="onEditDistance"/>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">备注</text>
+      <textarea class="form-textarea" value="{{editForm.note}}" bindinput="onEditNote" maxlength="200" auto-height/>
+    </view>
+
+    <view class="modal-btns">
+      <view class="btn-secondary" bindtap="hideEditModal"><text>取消</text></view>
+      <view class="btn-primary modal-submit" bindtap="saveEdit"><text>✓ 保存</text></view>
+    </view>
+  </view>
+</view>

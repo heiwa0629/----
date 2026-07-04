@@ -1,0 +1,21 @@
+<!--
+  简易柱状图组件 - Canvas原生绘制
+  用于展示本周每日遛狗频次
+-->
+<view class="chart-wrap">
+  <canvas
+    type="2d"
+    id="barCanvas"
+    class="bar-canvas"
+    style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+  ></canvas>
+
+  <!-- X轴标签（周一到周日） -->
+  <view class="x-labels">
+    <text
+      class="x-label {{item.isToday ? 'x-label-today' : ''}}"
+      wx:for="{{labels}}"
+      wx:key="*this"
+    >{{item.label}}</text>
+  </view>
+</view>

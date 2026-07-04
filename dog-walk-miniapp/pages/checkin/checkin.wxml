@@ -1,0 +1,149 @@
+<!--
+  打卡主页面（升级版）
+  新增：实时看板、爪印打卡动画、开始时间、成员选择器
+-->
+<view class="page-container">
+
+  <!-- 头部区域 -->
+  <view class="header-section">
+    <view class="dog-avatar-wrap" bindtap="goToSettings">
+      <image wx:if="{{dogAvatar}}" class="dog-avatar" src="{{dogAvatar}}" mode="aspectFill"/>
+      <view wx:else class="dog-avatar-placeholder"><text class="avatar-icon">🐕</text></view>
+    </view>
+    <view class="header-info">
+      <text class="greeting">{{greetingText}}</text>
+      <text class="dog-name">{{dogName}}</text>
+    </view>
+    <!-- 同步状态指示 -->
+    <view class="sync-indicator {{isOnline ? 'sync-online' : 'sync-offline'}}">
+      <view class="sync-dot"></view>
+      <text class="sync-text">{{isOnline ? '在线' : '离线'}}</text>
+    </view>
+  </view>
+
+  <!-- 实时看板卡片 -->
+  <view class="card live-board">
+    <view class="live-row">
+      <view class="live-item">
+        <text class="live-value">{{todayCount}}</text>
+        <text class="live-label">今日打卡</text>
+      </view>
+      <view class="live-divider"></view>
+      <view class="live-item live-latest">
+        <text class="live-label">最近记录</text>
+        <text class="live-detail" wx:if="{{latestRecord}}">{{latestRecord.walker}} · {{latestRecord.timeStr}}</text>
+        <text class="live-detail live-none" wx:else>今天还没遛狗</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速打卡按钮 -->
+  <view class="checkin-btn-area">
+    <view class="btn-primary checkin-btn" bindtap="showCheckinModal">
+      <text class="checkin-btn-icon">🦮</text>
+      <text class="checkin-btn-text">记录本次遛狗</text>
+    </view>
+    <text class="checkin-hint">点击记录，养成好习惯 🐾</text>
+  </view>
+
+  <!-- 最近记录 -->
+  <view class="recent-section" wx:if="{{recentRecords.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最近记录</text>
+      <text class="section-more" bindtap="goToCalendar">查看全部 ›</text>
+    </view>
+    <view class="recent-list">
+      <view class="recent-item" wx:for="{{recentRecords}}" wx:key="id">
+        <view class="recent-left">
+          <view class="recent-dot" style="background: {{item.memberColor}};"></view>
+          <view class="recent-info">
+            <text class="recent-walker">{{item.walker}}</text>
+            <text class="recent-time">{{item.timeStr}}</text>
+          </view>
+        </view>
+        <view class="recent-right">
+          <text class="recent-duration" wx:if="{{item.duration}}">⏱{{item.duration}}分钟</text>
+          <text class="recent-distance" wx:if="{{item.distance}}">📏{{item.distance}}km</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{recentRecords.length === 0}}">
+    <text class="empty-icon">🐾</text>
+    <text class="empty-text">还没有遛狗记录</text>
+    <text class="empty-subtext">点击上方按钮开始打卡吧</text>
+  </view>
+</view>
+
+<!-- 打卡成功动画层 -->
+<view class="success-overlay {{showSuccess ? 'success-show' : ''}}" catchtouchmove="{{true}}">
+  <view class="success-content">
+    <text class="success-icon">🐾</text>
+    <text class="success-text">打卡成功!</text>
+    <text class="success-sub">坚持就是胜利</text>
+  </view>
+</view>
+
+<!-- 打卡弹窗 -->
+<view class="modal-mask" wx:if="{{showModal}}" bindtap="hideCheckinModal" catchtouchmove="{{true}}">
+  <view class="modal-content" catchtap="{{true}}">
+    <view class="modal-header">
+      <text class="modal-title">🏃 遛狗打卡</text>
+      <view class="modal-close" bindtap="hideCheckinModal"><text>✕</text></view>
+    </view>
+
+    <!-- 遛狗人 - picker选择器 -->
+    <view class="form-group">
+      <text class="form-label required">遛狗人</text>
+      <picker mode="selector" range="{{memberNames}}" value="{{memberIndex}}" bindchange="onMemberChange">
+        <view class="form-picker">
+          <text class="{{selectedMemberName ? '' : 'placeholder'}}">{{selectedMemberName || '选择遛狗人'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 开始时间 -->
+    <view class="form-group">
+      <text class="form-label">开始时间</text>
+      <picker mode="multiSelector" value="{{startTimeIndexes}}" range="{{startTimeRange}}" bindchange="onStartTimeChange">
+        <view class="form-picker">
+          <text class="{{startTimeStr ? '' : 'placeholder'}}">{{startTimeStr || '点击选择开始时间'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 结束时间 -->
+    <view class="form-group">
+      <text class="form-label required">结束时间</text>
+      <picker mode="multiSelector" value="{{endTimeIndexes}}" range="{{endTimeRange}}" bindchange="onEndTimeChange">
+        <view class="form-picker">
+          <text class="{{endTimeStr ? '' : 'placeholder'}}">{{endTimeStr || '自动读取当前时间'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">遛狗时长（分钟）</text>
+      <input class="form-input" type="digit" placeholder="如 30" value="{{duration}}" bindinput="onDurationInput"/>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">步行距离（公里）</text>
+      <input class="form-input" type="digit" placeholder="如 1.5" value="{{distance}}" bindinput="onDistanceInput"/>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">备注</text>
+      <textarea class="form-textarea" placeholder="狗狗排便💩、情绪😊、遇到其他小狗🐕..." value="{{note}}" bindinput="onNoteInput" maxlength="200" auto-height/>
+    </view>
+
+    <view class="modal-btns">
+      <view class="btn-secondary" bindtap="hideCheckinModal"><text>取消</text></view>
+      <view class="btn-primary modal-submit" bindtap="submitCheckin"><text>✓ 确认打卡</text></view>
+    </view>
+  </view>
+</view>
